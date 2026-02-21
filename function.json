@@ -1,0 +1,155 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "A photograph containing at least one cat, to be evaluated for how cleanly the cat separates from its surroundings visually.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "A photograph containing at least one cat. The function examines this image to evaluate the cat's visual isolation across three qualities: tonal and chromatic contrast between the cat and its immediate background, textural distinctness between the cat's fur and the surrounding surfaces, and compositional solitude measuring the absence of other visually competing elements in the scene."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Here is a photograph of a cat. How would you describe the color and tonal contrast between the cat and the background directly behind and around it? Does the cat's coloring — its lightness, darkness, and hue — stand apart from its immediate surroundings, or do they blend together?"
+            },
+            {
+              "$jmespath": "input.image"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat's coloring contrasts sharply against its background. There is a strong difference in lightness and hue that makes the cat's silhouette immediately legible — the cat clearly stands apart as a distinct form."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat's coloring is moderately distinct from its background. There is some difference in tone or hue that makes the cat visible, but the separation is not dramatic — the cat is distinguishable but doesn't leap off the background."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat's coloring blends into its background. There is very little difference in lightness or hue between the cat and the surfaces behind it — the cat's edges dissolve into its surroundings and it nearly camouflages into the environment."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "developer",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are evaluating photographs of cats. Focus specifically on visual textures and surface qualities — the grain, softness, patterns, and material character of different regions in the image. Set aside color differences and concentrate only on whether the cat's fur is texturally distinct from the surfaces around it."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Looking at the textures in this photograph, does the cat's fur look visually distinct from the surfaces it sits on or against? Can you easily see where the cat's fur ends and the surrounding surfaces begin, based on texture alone?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Yes, the cat's fur is texturally very distinct from its surroundings. The organic quality of the fur contrasts clearly with the surfaces around it, creating a sharp visual boundary between cat and environment based on texture alone."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Somewhat. The cat's fur shares some textural qualities with its surroundings, so the boundary is partially blurred, though the cat is still generally distinguishable by its surface character."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "No, the cat's fur blends texturally into the surfaces around it. They share a similar grain, fibrous quality, or pattern, making it difficult to see where the cat ends and the background begins."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Imagine you are glancing at the following photograph for just one second."
+            },
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "In that single second, is the cat the only thing your eye lands on, or are there other visually demanding elements in the scene — other animals, people, brightly colored objects, clutter, bold patterns, or anything else — that compete for your attention?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat is the only thing my eye lands on. The scene is clean and free of visual competition — nothing else in the frame demands attention, so the cat completely owns the viewer's gaze."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat catches my eye first, but there are some other elements in the scene that also draw attention and partially divide my focus away from the cat."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "My attention is split across multiple things. The scene is visually busy with competing elements, and the cat is just one of several things vying for my eye — it does not dominate the frame."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    }
+  ],
+  "description": "Scores how cleanly a cat separates from its surroundings in a photograph, from 0.0 (camouflaged or visually overwhelmed) to 1.0 (striking clarity). Evaluates tonal and chromatic contrast against the background, textural distinctness of fur from nearby surfaces, and compositional solitude — freedom from competing visual elements."
+}
